@@ -1,0 +1,23 @@
+{
+    "storageInfo": "[]",
+    "title": "benar salah",
+    "courseLessonTitle": "",
+    "courseDescription": "",
+    "courseAuthor": "",
+    "courseTags": "",
+    "courseGuid": "D2262FA5-1780-4669-B505-B9AB386C3959",
+    "lastPublishingPath": "",
+    "publishSettings": "",
+    "lmsPublishOptions": "{\"apiStandard\":\"AS_SCORM12\",\"reportStatuses\":\"RS_PASSED_FAILED\",\"useXAPIEndpoint\":\"T_FALSE\"}",
+    "onlinePublishOptions": "{\"ispringCloud\":{},\"ispringLms\":{},\"ispringStudio\":{}}",
+    "quiz": {
+        "version": "16",
+        "compatible": "2",
+        "showAllQuestions": "false",
+        "gradeInfo": {
+            "maxScore": "10",
+            "passingScore": "80",
+            "isPassingScorePercent": "true"
+        }
+    }
+}

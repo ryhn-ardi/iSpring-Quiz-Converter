@@ -26,7 +26,7 @@ export type RichAnswer = {
 };
 
 export type RichQuestion = {
-  type: 'MC' | 'MR';
+  type: 'MC' | 'MR' | 'MCT'; // MCT for MultipleChoiceText / Select From List
   sourceNumber?: number;
   question: string;
   questionRich: RichText;
@@ -248,15 +248,14 @@ export function convertAutoRich(
         ? sliceRichLineStart(ansRichLines[0], prefixMatch[0].length)
         : ansRichLines[0];
 
-      const cleanAnsRich = trimRichText(
-        strippedFirst.length > 0
-          ? [strippedFirst, ...ansRichLines.slice(1)]
-          : ansRichLines.slice(1)
-      );
+      const cleanAnsLines = trimRichText([
+        strippedFirst,
+        ...ansRichLines.slice(1),
+      ]);
 
       answers.push({
-        text: richTextToPlain(cleanAnsRich),
-        richText: cleanAnsRich,
+        text: richTextToPlain(cleanAnsLines),
+        richText: cleanAnsLines,
         isCorrect,
         ...(ansItem.images.length > 0 ? { images: ansItem.images } : {}),
       });
@@ -279,21 +278,21 @@ export function convertAutoRich(
   });
 
   if (converted.length === 0) {
-    throw new Error('Gagal mendeteksi struktur soal. Pastikan ada baris kosong di antara soal.');
+    throw new Error('Gagal memproses susunan soal. Pastikan format soal sudah sesuai.');
   }
 
   return converted;
 }
 
 export function convertRuleRich(
-  ruleNodesInput: RichContentNode[],
+  questionNodesInput: RichContentNode[],
   defaultPoints: number
 ): RichQuestion[] {
-  if (!hasAnyRichNodeContent(ruleNodesInput)) {
-    throw new Error('Masukkan teks soal manual terlebih dahulu!');
+  if (!hasAnyRichNodeContent(questionNodesInput)) {
+    throw new Error('Kolom daftar soal wajib diisi terlebih dahulu!');
   }
 
-  const parsedBlocks = parseRichNodeBlocks(ruleNodesInput);
+  const parsedBlocks = parseRichNodeBlocks(questionNodesInput);
   const converted: RichQuestion[] = [];
 
   parsedBlocks.forEach((block, blockIdx) => {
@@ -337,22 +336,22 @@ export function convertRuleRich(
       if (ansRichLines.length === 0) return;
       const firstLinePlain = richLineToPlain(ansRichLines[0]);
       const isCorrect =
-        firstLinePlain.startsWith('*') || firstLinePlain.toLowerCase().startsWith('[x]');
+        firstLinePlain.startsWith('*') ||
+        firstLinePlain.toLowerCase().startsWith('[x]');
 
-      const prefixMatch = firstLinePlain.match(/^(?:\*|\[x\]\s*)?[a-eA-E][\.\)\-]?\s*/i);
+      const prefixMatch = firstLinePlain.match(/^(?:\*|\[x\]\s*|[a-eA-E][\.\)\-]?\s*)+/i);
       const strippedFirst = prefixMatch
         ? sliceRichLineStart(ansRichLines[0], prefixMatch[0].length)
         : ansRichLines[0];
 
-      const cleanAnsRich = trimRichText(
-        strippedFirst.length > 0
-          ? [strippedFirst, ...ansRichLines.slice(1)]
-          : ansRichLines.slice(1)
-      );
+      const cleanAnsLines = trimRichText([
+        strippedFirst,
+        ...ansRichLines.slice(1),
+      ]);
 
       answers.push({
-        text: richTextToPlain(cleanAnsRich),
-        richText: cleanAnsRich,
+        text: richTextToPlain(cleanAnsLines),
+        richText: cleanAnsLines,
         isCorrect,
         ...(ansItem.images.length > 0 ? { images: ansItem.images } : {}),
       });
