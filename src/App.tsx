@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { RichQuizEditor } from './components/RichQuizEditor';
 import { AdminLoginModal } from './components/AdminLoginModal';
+import { TemplatePreviewModal } from './components/TemplatePreviewModal';
 import { OwnerProfileData, OwnerSpotlight } from './components/OwnerSpotlight';
 import {
   RichQuestion,
@@ -461,6 +462,7 @@ export default function App() {
     }
   });
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [ownerProfile, setOwnerProfile] = useState<OwnerProfileData>(() => {
     const fallback: OwnerProfileData = {
       ownerName: 'ms. Reyhan lohyaa',
@@ -1110,9 +1112,9 @@ export default function App() {
                 />
                 <button
                   type="button"
-                  onClick={handleDownloadTemplateDocx}
+                  onClick={() => setIsTemplateModalOpen(true)}
                   className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                  title="Unduh contoh dokumen Word (.docx) dengan format Soal & Kunci Jawaban"
+                  title="Lihat pratinjau contoh dokumen Word (.docx) dengan format Soal & Kunci Jawaban"
                 >
                   <FileText className="w-3.5 h-3.5 text-slate-500" />
                   Contoh Template .docx
@@ -2060,6 +2062,13 @@ export default function App() {
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
         onSuccess={handleAdminLoginSuccess}
+      />
+
+      {/* Template Preview Modal */}
+      <TemplatePreviewModal
+        isOpen={isTemplateModalOpen}
+        onClose={() => setIsTemplateModalOpen(false)}
+        onDownload={handleDownloadTemplateDocx}
       />
 
       {/* Toast */}

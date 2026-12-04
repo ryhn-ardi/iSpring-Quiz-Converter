@@ -197,6 +197,30 @@ function wPara(runsXml: string): string {
   return `<w:p>${runsXml}</w:p>`;
 }
 
+function wTable(rows: string[][], hasHeader = true): string {
+  const trs = rows.map((row, rIdx) => {
+    const isHeader = hasHeader && rIdx === 0;
+    const tcs = row.map((cellText) => {
+      const tcPr = isHeader ? '<w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="E2E8F0"/></w:tcPr>' : '';
+      return `<w:tc>${tcPr}<w:p><w:r>${isHeader ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${xmlEscape(cellText)}</w:t></w:r></w:p></w:tc>`;
+    });
+    return `<w:tr>${tcs.join('')}</w:tr>`;
+  });
+  return `<w:tbl>
+    <w:tblPr>
+      <w:tblBorders>
+        <w:top w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+        <w:left w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+        <w:bottom w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+        <w:right w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+        <w:insideH w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+        <w:insideV w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+      </w:tblBorders>
+    </w:tblPr>
+    ${trs.join('')}
+  </w:tbl>`;
+}
+
 export async function downloadSampleWordTemplate(): Promise<string> {
   const zip = new JSZip();
 
@@ -248,9 +272,20 @@ export async function downloadSampleWordTemplate(): Promise<string> {
     wPara(wRun('c. Wolfgang Amadeus Mozart')),
     wPara(wRun('d. Franz Schubert')),
     wPara(''),
+    wPara(
+      wRun('3. Di kelas VII terdapat siswa yang berasal dari berbagai daerah. Mereka memiliki bahasa daerah dan adat istiadat yang berbeda. Tentukan Benar (B) atau Salah (S) untuk setiap pernyataan berikut:')
+    ),
+    wTable([
+      ['Pernyataan', 'B / S'],
+      ['a. Perbedaan budaya dapat menjadi kekayaan masyarakat.', 'B'],
+      ['b. Siswa harus berteman hanya dengan orang yang memiliki budaya sama.', 'S'],
+      ['c. Menghormati perbedaan dapat menciptakan kerukunan.', 'B'],
+    ]),
+    wPara(''),
     wPara(wRun('Kunci Jawaban', { bold: true })),
     wPara(wRun('1. d')),
     wPara(wRun('2. b')),
+    wPara(wRun('3. a. B, b. S, c. B')),
   ].join('');
 
   zip.file(
